@@ -1,7 +1,10 @@
-FROM golang:1.21.0-alpine as builder
+FROM golang:1.27.4-alpine AS builder
+
+RUN apk add --no-cache gcc musl-dev
 
 WORKDIR /app
 
+ENV CGO_ENABLED=1
 ENV GOENV=production
 ENV GIN_MODE=release
 ENV PORT=9876
@@ -17,7 +20,7 @@ COPY . ./
 RUN go build -o ./sifatul-api ./cmd/sifatul-api/main.go
 
 
-FROM alpine:latest
+FROM alpine:3.22
 
 WORKDIR /app
 
