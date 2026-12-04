@@ -3,7 +3,9 @@ package personal_finance
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -73,8 +75,11 @@ func saveToken(path string, token *oauth2.Token) {
 func TestGoogleSheets(t *testing.T) {
 	ctx := context.Background()
 	b, err := os.ReadFile("credentials.ignore.json")
+	if errors.Is(err, fs.ErrNotExist) {
+		t.Skip("needs credentials.ignore.json and an interactive Google sign-in")
+	}
 	if err != nil {
-		log.Fatalf("Unable to read client secret file: %v", err)
+		t.Fatalf("Unable to read client secret file: %v", err)
 	}
 
 	// If modifying these scopes, delete your previously saved token.ignore.json.
